@@ -153,8 +153,9 @@ def render_objects(screen, p_x, p_y, p_angle, objects, wall_distances):
 
 p_x = 1.5 * tile
 p_y = 1.5 * tile
-
 angle = 0 * math.pi/180
+
+direction = 1
 
 clock = py.time.Clock()
 run = True
@@ -184,6 +185,11 @@ while run:
     if cell == 0:
         p_x += vel_x
         p_y += vel_y
+    for o in objects:
+        cell_o = grid[int(o['y'] / tile)][int(o['x'] / tile)]
+        if cell_o == 1:
+            direction *= -1
+        o['x'] += 0.1 * tile * direction
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
