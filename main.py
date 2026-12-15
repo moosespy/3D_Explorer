@@ -26,7 +26,35 @@ grid = [
     [1, 1, 1, 1, 1]
 ]
 
-wall = [125, 125, 125]
+barrier = [125, 125, 125]
+glass = [50, 77, 126]
+dark = [20, 20, 20]
+
+def draw_planet_f(color1, color2):
+    surf = py.Surface((64, 64)).convert()
+    py.draw.ellipse(surf, color1, (0, 0, 64, 64))
+    return surf
+def draw_planet_fl(color1, color2):
+    surf = py.Surface((64, 64)).convert()
+    py.draw.ellipse(surf, color2, (0, 0, 64, 64))
+    return surf
+def draw_planet_l(color1, color2):
+    surf = py.Surface((64, 64)).convert()
+    py.draw.ellipse(surf, color1, (0, 0, 64, 64))
+    return surf
+def draw_planet_bl(color1, color2):
+    surf = py.Surface((64, 64)).convert()
+    py.draw.ellipse(surf, color2, (0, 0, 64, 64))
+    return surf
+def draw_planet_b(color1, color2):
+    surf = py.Surface((64, 64)).convert()
+    py.draw.ellipse(surf, color1, (0, 0, 64, 64))
+    return surf
+planet_f = draw_planet_f(glass, dark)
+planet_fl = draw_planet_f(glass, dark)
+planet_l = draw_planet_f(glass, dark)
+planet_bl = draw_planet_f(glass, dark)
+planet_b = draw_planet_f(glass, dark)
 
 def raycast(screen, p_angle, p_x, p_y):
     wall_distances = []
@@ -52,7 +80,7 @@ def raycast(screen, p_angle, p_x, p_y):
             proj_height = min(height, (tile * height) / (cdepth+0.0001))
             floor_y = int((height + proj_height) // 2)
             if cell == 1:
-                py.draw.rect(screen, (int(max(wall[0] - (cdepth/color_adjust), 0)), int(max(wall[1] - (cdepth/color_adjust), 0)), int(max(wall[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
+                py.draw.rect(screen, (int(max(barrier[0] - (cdepth/color_adjust), 0)), int(max(barrier[1] - (cdepth/color_adjust), 0)), int(max(barrier[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
             elif cell == 2:
                 py.draw.rect(screen, (int(max(wall_2[0] - (cdepth/color_adjust), 0)), int(max(wall_2[1] - (cdepth/color_adjust), 0)), int(max(wall_2[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
@@ -68,6 +96,57 @@ def raycast(screen, p_angle, p_x, p_y):
         wall_distances.append(wall_distance)
     return wall_distances
 
+objects = [
+    {
+        'x': 1.2 * tile, 
+        'y': 1.2 * tile,
+        'angle': 0.0 * math.pi/180.0,
+        'sprites': [planet_f, planet_fl, planet_l, planet_bl, planet_b],
+    }
+]
+
+def render_objects(screen, p_x, p_y, p_angle, objects, wall_distances):
+    visible_objects = []
+    for o in objects:
+        dx = o['x'] - p_x
+        dy = o['y'] - p_y
+        dist = math.hypot(dx, dy)
+        visible_objects.append((dist, o, dx, dy))
+    proj_coeff = tile * height
+    for dist, o, dx, dy in visible_objects:
+        if dist < 1:
+            continue
+        angle_to_object = math.atan2(dy, dx)
+        angle_diff = (angle_to_object - p_angle + math.pi) % (2 * math.pi) - math.pi
+        screen_x = (0.5 + angle_diff / fov) * width
+        perp_dist = dist * math.cos(angle_diff)
+        proj_height = proj_coeff / (perp_dist + 0.0001)
+
+        sprite_h = int(proj_height * 0.5)
+        sprite_w = int(sprite_h * (o['sprites'][0].get_width() / o['sprites'][0].get_height()))
+        
+        if sprite_w <= 0 or sprite_h <= 0:
+            continue
+
+        num_angles = len(o['sprites'])
+        view_angle = math.atan2(-dy, -dx)
+        rel_angle = (view_angle - o['angle']) % (2 * math.pi)
+
+        slice_size = (2 * math.pi) / num_angles
+        sprite_idx = int((rel_angle + slice_size / 2) % (2 * math.pi) / slice_size)
+        chosen_sprite = o['sprites'][sprite_idx]
+        scaled_sprite = py.transform.scale(chosen_sprite, (sprite_w, sprite_h))
+        floor_y = height//2 + proj_height / 2
+        draw_x = int(screen_x - sprite_w / 2)
+        draw_y = int(floor_y - sprite_h)
+
+        for stripe in range(sprite_w):
+            px = draw_x + stripe
+            if 0 <= px < width:
+                ray_idx = int(px // scale)
+                if 0 <= ray_idx < len(wall_distances) and perp_dist < wall_distances[ray_idx]:
+                    screen.blit(scaled_sprite, (px, draw_y), (stripe, 0, 1, sprite_h))
+
 p_x = 1.5 * tile
 p_y = 1.5 * tile
 angle = 0 * math.pi/180
@@ -79,7 +158,7 @@ while run:
         if event.type == py.QUIT:
             run = False
     wall_distances = raycast(screen, angle, p_x, p_y)
-
+    render_objects(screen, p_x, p_y, angle, objects, wall_distances)
     keys = py.key.get_pressed()
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
