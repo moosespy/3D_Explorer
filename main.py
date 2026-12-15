@@ -118,6 +118,7 @@ def render_objects(screen, p_x, p_y, p_angle, objects, wall_distances):
             continue
         angle_to_object = math.atan2(dy, dx)
         angle_diff = (angle_to_object - p_angle + math.pi) % (2 * math.pi) - math.pi
+                
         screen_x = (0.5 + angle_diff / fov) * width
         perp_dist = dist * math.cos(angle_diff)
         proj_height = proj_coeff / (perp_dist + 0.0001)
@@ -149,17 +150,37 @@ def render_objects(screen, p_x, p_y, p_angle, objects, wall_distances):
 
 p_x = 1.5 * tile
 p_y = 1.5 * tile
+
 angle = 0 * math.pi/180
 
 clock = py.time.Clock()
 run = True
 while run:
+    screen.fill((0, 0, 0))
     for event in py.event.get():
         if event.type == py.QUIT:
             run = False
     wall_distances = raycast(screen, angle, p_x, p_y)
+    cell = grid[int(p_y/tile)][int(p_x/tile)]
     render_objects(screen, p_x, p_y, angle, objects, wall_distances)
     keys = py.key.get_pressed()
+    vel_x = 0
+    vel_y = 0
+    dx = math.cos(angle) * 2
+    dy = math.sin(angle) * 2
+    if keys[py.K_UP]:
+        vel_x = dx
+        vel_y = dy
+    if keys[py.K_DOWN]:
+        vel_x = -dx
+        vel_y = -dy
+    if keys[py.K_LEFT]:
+        angle -= 1 * math.pi/180
+    if keys[py.K_RIGHT]:
+        angle += 1 * math.pi/180
+    if cell == 0:
+        p_x += vel_x
+        p_y += vel_y
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
