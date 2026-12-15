@@ -15,20 +15,38 @@ tile = 64
 vsmem = 10
 
 grid = [
-    [1, 1, 1, 1, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 1, 1, 1, 1]
+    [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
+    [ 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1 ],
+    [ 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 2 ],
+    [ 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1 ],
+    [ 1, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 2 ],
+    [ 2, 0, 0, 0, 0, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 1 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 2, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 1 ],
+    [ 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2 ],
+    [ 2, 3, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1 ],
+    [ 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
+    [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ]
 ]
 
 barrier = [125, 125, 125]
 glass = [50, 77, 126]
 dark = [20, 20, 20]
+gravel = [0, 0, 0]
+floor3 = [255, 255, 255]
+
 
 def draw_planet_f(color1, color2):
     surf = py.Surface((64, 64), py.SRCALPHA)
@@ -83,14 +101,14 @@ def raycast(screen, p_angle, p_x, p_y):
                 py.draw.rect(screen, (int(max(barrier[0] - (cdepth/color_adjust), 0)), int(max(barrier[1] - (cdepth/color_adjust), 0)), int(max(barrier[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
             elif cell == 2:
-                py.draw.rect(screen, (int(max(wall_2[0] - (cdepth/color_adjust), 0)), int(max(wall_2[1] - (cdepth/color_adjust), 0)), int(max(wall_2[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
+                py.draw.rect(screen, (int(max(glass[0] - (cdepth/color_adjust), 0)), int(max(glass[1] - (cdepth/color_adjust), 0)), int(max(glass[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
             elif cell == 3:
                 if floor_y < last_floor_y:
                     py.draw.rect(screen, (int(max(gravel[0] - (cdepth/color_adjust), 0)), int(max(gravel[1] - (cdepth/color_adjust), 0)), int(max(gravel[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, last_floor_y - floor_y))
             elif cell == 4:
                 if floor_y < last_floor_y:
-                    py.draw.rect(screen, (int(max(finish[0] - (cdepth/color_adjust), 0)), int(max(finish[1] - (cdepth/color_adjust), 0)), int(max(finish[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, last_floor_y - floor_y))
+                    py.draw.rect(screen, (int(max(floor3[0] - (cdepth/color_adjust), 0)), int(max(floor3[1] - (cdepth/color_adjust), 0)), int(max(floor3[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, last_floor_y - floor_y))
             if floor_y < last_floor_y:
                 last_floor_y = floor_y            
         wall_distances.append(wall_distance)
@@ -182,14 +200,15 @@ while run:
         angle -= 1 * math.pi/180
     if keys[py.K_RIGHT]:
         angle += 1 * math.pi/180
-    if cell == 0:
+    if not cell in (1, 2):
         p_x += vel_x
         p_y += vel_y
     for o in objects:
         cell_o = grid[int(o['y'] / tile)][int(o['x'] / tile)]
         if cell_o == 1:
             direction *= -1
-        o['x'] += 0.1 * tile * direction
+        o['x'] += random.uniform(0.0, 0.1) * tile * direction
+        o['y'] += random.uniform(0.0, 0.1) * tile * direction
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
