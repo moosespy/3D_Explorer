@@ -31,30 +31,30 @@ glass = [50, 77, 126]
 dark = [20, 20, 20]
 
 def draw_planet_f(color1, color2):
-    surf = py.Surface((64, 64)).convert()
+    surf = py.Surface((64, 64), py.SRCALPHA)
     py.draw.ellipse(surf, color1, (0, 0, 64, 64))
     return surf
 def draw_planet_fl(color1, color2):
-    surf = py.Surface((64, 64)).convert()
+    surf = py.Surface((64, 64), py.SRCALPHA)
     py.draw.ellipse(surf, color2, (0, 0, 64, 64))
     return surf
 def draw_planet_l(color1, color2):
-    surf = py.Surface((64, 64)).convert()
+    surf = py.Surface((64, 64), py.SRCALPHA)
     py.draw.ellipse(surf, color1, (0, 0, 64, 64))
     return surf
 def draw_planet_bl(color1, color2):
-    surf = py.Surface((64, 64)).convert()
+    surf = py.Surface((64, 64), py.SRCALPHA)
     py.draw.ellipse(surf, color2, (0, 0, 64, 64))
     return surf
 def draw_planet_b(color1, color2):
-    surf = py.Surface((64, 64)).convert()
+    surf = py.Surface((64, 64), py.SRCALPHA)
     py.draw.ellipse(surf, color1, (0, 0, 64, 64))
     return surf
 planet_f = draw_planet_f(glass, dark)
-planet_fl = draw_planet_f(glass, dark)
-planet_l = draw_planet_f(glass, dark)
-planet_bl = draw_planet_f(glass, dark)
-planet_b = draw_planet_f(glass, dark)
+planet_fl = draw_planet_fl(glass, dark)
+planet_l = draw_planet_l(glass, dark)
+planet_bl = draw_planet_bl(glass, dark)
+planet_b = draw_planet_b(glass, dark)
 
 def raycast(screen, p_angle, p_x, p_y):
     wall_distances = []
@@ -98,8 +98,8 @@ def raycast(screen, p_angle, p_x, p_y):
 
 objects = [
     {
-        'x': 1.2 * tile, 
-        'y': 1.2 * tile,
+        'x': 2.5 * tile, 
+        'y': 4.5 * tile,
         'angle': 0.0 * math.pi/180.0,
         'sprites': [planet_f, planet_fl, planet_l, planet_bl, planet_b],
     }
@@ -118,7 +118,10 @@ def render_objects(screen, p_x, p_y, p_angle, objects, wall_distances):
             continue
         angle_to_object = math.atan2(dy, dx)
         angle_diff = (angle_to_object - p_angle + math.pi) % (2 * math.pi) - math.pi
-                
+        
+        if abs(angle_diff) > (fov / 2) + 0.3:
+            continue
+
         screen_x = (0.5 + angle_diff / fov) * width
         perp_dist = dist * math.cos(angle_diff)
         proj_height = proj_coeff / (perp_dist + 0.0001)
