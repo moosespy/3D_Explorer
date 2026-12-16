@@ -200,15 +200,20 @@ while run:
         angle -= 1 * math.pi/180
     if keys[py.K_RIGHT]:
         angle += 1 * math.pi/180
-    if not cell in (1, 2):
+    next_cell_x = grid[int(p_y//tile)][int((p_x+vel_x+dx)//tile)]
+    next_cell_y = grid[int((p_y+vel_y+dy)//tile)][int(p_x//tile)]
+    if next_cell_x not in (1, 2):
         p_x += vel_x
+    if next_cell_y not in (1, 2):
         p_y += vel_y
     for o in objects:
-        cell_o = grid[int(o['y'] / tile)][int(o['x'] / tile)]
+        o_vel_x = random.uniform(0.0, 0.1)
+        o_vel_y = random.uniform(0.0, 0.1)
+        next_cell_x = grid[int(o['y']//tile)][int(o['x']//tile)]
         if cell_o == 1:
             direction *= -1
-        o['x'] += random.uniform(0.0, 0.1) * tile * direction
-        o['y'] += random.uniform(0.0, 0.1) * tile * direction
+        o['x'] += o_vel_x * tile * direction
+        o['y'] += o_vel_y * tile * direction
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
