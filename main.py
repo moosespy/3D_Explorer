@@ -51,6 +51,7 @@ floor3 = [255, 255, 255]
 def draw_planet_f(color1, color2):
     surf = py.Surface((64, 64), py.SRCALPHA)
     py.draw.ellipse(surf, color1, (0, 0, 64, 64))
+    py.draw.rect(surf, color2, (20, 20, 20, 20))
     return surf
 def draw_planet_fl(color1, color2):
     surf = py.Surface((64, 64), py.SRCALPHA)
@@ -59,6 +60,7 @@ def draw_planet_fl(color1, color2):
 def draw_planet_l(color1, color2):
     surf = py.Surface((64, 64), py.SRCALPHA)
     py.draw.ellipse(surf, color1, (0, 0, 64, 64))
+    py.draw.polygon(surf, color2, ((0, 0), (0, 64), (32, 32)))
     return surf
 def draw_planet_bl(color1, color2):
     surf = py.Surface((64, 64), py.SRCALPHA)
@@ -73,6 +75,9 @@ planet_fl = draw_planet_fl(glass, dark)
 planet_l = draw_planet_l(glass, dark)
 planet_bl = draw_planet_bl(glass, dark)
 planet_b = draw_planet_b(glass, dark)
+planet_br = py.transform.flip(planet_bl, True, False)
+planet_r = py.transform.flip(planet_l, True, False)
+planet_fr = py.transform.flip(planet_fl, True, False)
 
 def raycast(screen, p_angle, p_x, p_y):
     wall_distances = []
@@ -119,7 +124,7 @@ objects = [
         'x': 2.5 * tile, 
         'y': 4.5 * tile,
         'angle': 0.0 * math.pi/180.0,
-        'sprites': [planet_f, planet_fl, planet_l, planet_bl, planet_b],
+        'sprites': [planet_f, planet_fl, planet_l, planet_bl, planet_b, planet_br, planet_r, planet_fr],
     }
 ]
 
@@ -206,6 +211,7 @@ while run:
         p_x += vel_x
     if next_cell_y not in (1, 2):
         p_y += vel_y
+    '''
     for o in objects:
         o_vel_x = random.uniform(0.0, 0.1)
         o_vel_y = random.uniform(0.0, 0.1)
@@ -215,6 +221,7 @@ while run:
             direction *= -1
         o['x'] += o_vel_x * tile * direction
         o['y'] += o_vel_y * tile * direction
+    '''
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
