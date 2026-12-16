@@ -40,44 +40,78 @@ grid = [
     [ 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
     [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ]
 ]
+grid_checkpoints = [
+    ()
+]
 
 barrier = [125, 125, 125]
 glass = [50, 77, 126]
-dark = [20, 20, 20]
-gravel = [0, 0, 0]
+tire = [20, 20, 20]
+body = [220, 40, 40]
+dark = [140, 0, 0]
+gravel = [178, 90, 10]
 floor3 = [255, 255, 255]
+light = [255, 255, 180]
 
 
-def draw_planet_f(color1, color2):
+def draw_object_f(tire, body, dark, window, light):
+    w, h = 64, 48
     surf = py.Surface((64, 64), py.SRCALPHA)
-    py.draw.ellipse(surf, color1, (0, 0, 64, 64))
-    py.draw.rect(surf, color2, (20, 20, 20, 20))
+    py.draw.rect(surf, tire, (6, h - 14, 10, 14), border_radius=2)      # Left tire
+    py.draw.rect(surf, tire, (w - 16, h - 14, 10, 14), border_radius=2) # Right tire
+    py.draw.rect(surf, body, (8, h - 24, w - 16, 16), border_radius=4)  # Bumper/Hood
+    py.draw.polygon(surf, dark, [(14, h - 24), (w - 14, h - 24), (w - 18, h - 38), (18, h - 38)]) # Cabin
+    py.draw.polygon(surf, window, [(16, h - 25), (w - 16, h - 25), (w - 19, h - 36), (19, h - 36)]) # Windshield
+    py.draw.rect(surf, light, (10, h - 20, 8, 5))                   # Left headlight
+    py.draw.rect(surf, light, (w - 18, h - 20, 8, 5))               # Right headlight
     return surf
-def draw_planet_fl(color1, color2):
+def draw_object_fl(tire, body, dark, window, light):
+    w, h = 64, 48
     surf = py.Surface((64, 64), py.SRCALPHA)
-    py.draw.ellipse(surf, color2, (0, 0, 64, 64))
+    py.draw.ellipse(surf, tire, (10, h - 14, 12, 14))
+    py.draw.ellipse(surf, tire, (w - 22, h - 16, 10, 12))
+    py.draw.polygon(surf, body, [(8, h - 10), (w - 10, h - 14), (w - 8, h - 24), (12, h - 22)])
+    py.draw.polygon(surf, dark, [(16, h - 22), (w - 16, h - 24), (w - 22, h - 36), (22, h - 36)])
+    py.draw.polygon(surf, window, [(18, h - 23), (w - 26, h - 24), (w - 28, h - 34), (23, h - 34)])
+    py.draw.rect(surf, light, (10, h - 19, 7, 5))
     return surf
-def draw_planet_l(color1, color2):
+def draw_object_l(tire, body, dark, window, light):
+    w, h = 64, 48
     surf = py.Surface((64, 64), py.SRCALPHA)
-    py.draw.ellipse(surf, color1, (0, 0, 64, 64))
-    py.draw.polygon(surf, color2, ((0, 0), (0, 64), (32, 32)))
+    py.draw.rect(surf, body, (4, h - 22, w - 8, 14), border_radius=4)    # Side body
+    py.draw.polygon(surf, dark, [(14, h - 22), (w - 12, h - 22), (w - 20, h - 35), (22, h - 35)]) # Roof
+    py.draw.polygon(surf, window, [(18, h - 23), (w - 16, h - 23), (w - 22, h - 33), (24, h - 33)]) # Side windows
+    py.draw.circle(surf, tire, (16, h - 8), 8)                           # Front wheel
+    py.draw.circle(surf, tire, (w - 16, h - 8), 8)                       # Rear wheel
     return surf
-def draw_planet_bl(color1, color2):
+def draw_object_bl(tire, body, dark, window, light):
+    w, h = 64, 48
     surf = py.Surface((64, 64), py.SRCALPHA)
-    py.draw.ellipse(surf, color2, (0, 0, 64, 64))
+    py.draw.ellipse(surf, tire, (10, h - 14, 12, 14))
+    py.draw.ellipse(surf, tire, (w - 22, h - 16, 10, 12))
+    py.draw.polygon(surf, body, [(8, h - 10), (w - 10, h - 14), (w - 8, h - 24), (12, h - 22)])
+    py.draw.polygon(surf, dark, [(16, h - 22), (w - 16, h - 24), (w - 22, h - 36), (22, h - 36)])
+    py.draw.rect(surf, light, (10, h - 19, 8, 5))  
     return surf
-def draw_planet_b(color1, color2):
+def draw_object_b(tire, body, dark, window, light):
+    w, h = 64, 48
     surf = py.Surface((64, 64), py.SRCALPHA)
-    py.draw.ellipse(surf, color1, (0, 0, 64, 64))
+    py.draw.rect(surf, tire, (6, h - 14, 10, 14), border_radius=2)
+    py.draw.rect(surf, tire, (w - 16, h - 14, 10, 14), border_radius=2)
+    py.draw.rect(surf, body, (8, h - 24, w - 16, 16), border_radius=4)
+    py.draw.polygon(surf, dark, [(14, h - 24), (w - 14, h - 24), (w - 18, h - 38), (18, h - 38)])
+    py.draw.polygon(surf, window, [(17, h - 26), (w - 17, h - 26), (w - 20, h - 36), (20, h - 36)]) # Rear glass
+    py.draw.rect(surf, light, (10, h - 20, 10, 5))                     # Left taillight
+    py.draw.rect(surf, light, (w - 20, h - 20, 10, 5))  
     return surf
-planet_f = draw_planet_f(glass, dark)
-planet_fl = draw_planet_fl(glass, dark)
-planet_l = draw_planet_l(glass, dark)
-planet_bl = draw_planet_bl(glass, dark)
-planet_b = draw_planet_b(glass, dark)
-planet_br = py.transform.flip(planet_bl, True, False)
-planet_r = py.transform.flip(planet_l, True, False)
-planet_fr = py.transform.flip(planet_fl, True, False)
+object_f = draw_object_f(tire, body, dark, glass, light)
+object_fl = draw_object_fl(tire, body, dark, glass, light)
+object_l = draw_object_l(tire, body, dark, glass, light)
+object_bl = draw_object_bl(tire, body, dark, glass, light)
+object_b = draw_object_b(tire, body, dark, glass, light)
+object_br = py.transform.flip(object_bl, True, False)
+object_r = py.transform.flip(object_l, True, False)
+object_fr = py.transform.flip(object_fl, True, False)
 
 def raycast(screen, p_angle, p_x, p_y):
     wall_distances = []
@@ -95,8 +129,6 @@ def raycast(screen, p_angle, p_x, p_y):
             col = int(target_x // tile)
             row = int(target_y // tile)
             cell = grid[row][col]
-            if cell == 0:
-                continue
             wall_distance = depth * cos_diff
             cdepth = depth * cos_diff
             color_adjust = 3
@@ -125,7 +157,7 @@ objects = [
         'y': 4.5 * tile,
         'angle': 180.0 * math.pi/180.0,
         'speed': 2,
-        'sprites': [planet_f, planet_fl, planet_l, planet_bl, planet_b, planet_br, planet_r, planet_fr],
+        'sprites': [object_f, object_fl, object_l, object_bl, object_b, object_br, object_r, object_fr],
     }
 ]
 
@@ -171,7 +203,7 @@ def render_objects(screen, p_x, p_y, p_angle, objects, wall_distances):
         for stripe in range(sprite_w):
             px = draw_x + stripe
             if 0 <= px < width:
-                ray_idx = int(px // scale)
+                ray_idx = int(num_rays * px / width)
                 if 0 <= ray_idx < len(wall_distances) and perp_dist < wall_distances[ray_idx]:
                     screen.blit(scaled_sprite, (px, draw_y), (stripe, 0, 1, sprite_h))
 
