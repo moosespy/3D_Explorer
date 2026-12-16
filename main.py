@@ -171,7 +171,7 @@ def render_objects(screen, p_x, p_y, p_angle, objects, wall_distances):
 
 p_x = 1.5 * tile
 p_y = 1.5 * tile
-angle = 0 * math.pi/180
+angle = 90 * math.pi/180
 
 direction = 1
 
@@ -209,8 +209,9 @@ while run:
     for o in objects:
         o_vel_x = random.uniform(0.0, 0.1)
         o_vel_y = random.uniform(0.0, 0.1)
-        next_cell_x = grid[int(o['y']//tile)][int(o['x']//tile)]
-        if cell_o == 1:
+        next_cell_y = grid[int((o['y']+o_vel_y)//tile)][int(o['x']//tile)]
+        next_cell_y = grid[int(o['y']//tile)][int((o['x']+o_vel_x)//tile)]
+        if next_cell_x in (1, 2) or next_cell_y in (1, 2):
             direction *= -1
         o['x'] += o_vel_x * tile * direction
         o['y'] += o_vel_y * tile * direction
