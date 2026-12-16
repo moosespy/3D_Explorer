@@ -124,7 +124,7 @@ objects = [
         'x': 2.5 * tile, 
         'y': 4.5 * tile,
         'angle': 180.0 * math.pi/180.0,
-        'speed': 1,
+        'speed': 2,
         'sprites': [planet_f, planet_fl, planet_l, planet_bl, planet_b, planet_br, planet_r, planet_fr],
     }
 ]
@@ -218,11 +218,11 @@ while run:
         if next_cell_x not in (1, 2):
             o['x'] += odx * o['speed']
         else:
-            o['angle'] = random.randint(0, 360) * math.pi/180.0
+            o['angle'] += 90 * math.pi/180.0
         if next_cell_y not in (1, 2):
             o['y'] += ody * o['speed']
         else:
-            o['angle'] = random.randint(0, 360) * math.pi/180.0
+            o['angle'] += 90 * math.pi/180.0
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
