@@ -123,7 +123,8 @@ objects = [
     {
         'x': 2.5 * tile, 
         'y': 4.5 * tile,
-        'angle': 0.0 * math.pi/180.0,
+        'angle': 180.0 * math.pi/180.0,
+        'speed': 1,
         'sprites': [planet_f, planet_fl, planet_l, planet_bl, planet_b, planet_br, planet_r, planet_fr],
     }
 ]
@@ -178,8 +179,6 @@ p_x = 1.5 * tile
 p_y = 1.5 * tile
 angle = 90 * math.pi/180
 
-direction = 1
-
 clock = py.time.Clock()
 run = True
 while run:
@@ -211,17 +210,19 @@ while run:
         p_x += vel_x
     if next_cell_y not in (1, 2):
         p_y += vel_y
-    '''
     for o in objects:
-        o_vel_x = random.uniform(0.0, 0.1)
-        o_vel_y = random.uniform(0.0, 0.1)
-        next_cell_y = grid[int((o['y']+o_vel_y)//tile)][int(o['x']//tile)]
-        next_cell_y = grid[int(o['y']//tile)][int((o['x']+o_vel_x)//tile)]
-        if next_cell_x in (1, 2) or next_cell_y in (1, 2):
-            direction *= -1
-        o['x'] += o_vel_x * tile * direction
-        o['y'] += o_vel_y * tile * direction
-    '''
+        odx = math.cos(o['angle'])
+        ody = math.sin(o['angle'])
+        next_cell_x = grid[int(o['y']//tile)][int((o['x']+odx*o['speed'])//tile)]
+        next_cell_y = grid[int((o['y']+ody*o['speed'])//tile)][int(o['x']//tile)]
+        if next_cell_x not in (1, 2):
+            o['x'] += odx * o['speed']
+        else:
+            o['angle'] = random.randint(0, 360) * math.pi/180.0
+        if next_cell_y not in (1, 2):
+            o['y'] += ody * o['speed']
+        else:
+            o['angle'] = random.randint(0, 360) * math.pi/180.0
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
