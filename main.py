@@ -14,6 +14,18 @@ scale = width//num_rays
 tile = 64
 vsmem = 10
 
+p_x = 1.5 * tile
+p_y = 1.5 * tile
+p_z = 0.0
+camera = 'exact'
+camera_x = p_x
+camera_y = p_y
+camera_z = p_z
+vel_x, vel_y, vel_z = 0.0, 0.0, 0.0
+on_ground = True
+angle = 90 * math.pi/180
+gravity = 1
+
 grid = [
     [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
     [ 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1 ],
@@ -23,16 +35,16 @@ grid = [
     [ 2, 0, 0, 0, 0, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 1 ],
     [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
     [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
     [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
     [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
     [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
     [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
-    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
-    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
-    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
-    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
-    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
-    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
     [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
     [ 2, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 1 ],
     [ 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2 ],
@@ -52,7 +64,9 @@ barrier = [125, 125, 125]
 glass = [50, 77, 126]
 tire = [20, 20, 20]
 body = [220, 40, 40]
+p_body = [0, 0, 128]
 dark = [140, 0, 0]
+p_dark = [0, 0, 70]
 gravel = [178, 90, 10]
 floor3 = [255, 255, 255]
 light = [255, 255, 180]
@@ -108,6 +122,17 @@ def draw_object_b(tire, body, dark, window, light):
     py.draw.rect(surf, light, (10, h - 20, 10, 5))                     # Left taillight
     py.draw.rect(surf, light, (w - 20, h - 20, 10, 5))  
     return surf
+def draw_player(tire, body, dark, window, light):
+    w, h = 64, 48
+    surf = py.Surface((64, 64), py.SRCALPHA)
+    py.draw.rect(surf, tire, (6, h - 14, 10, 14), border_radius=2)
+    py.draw.rect(surf, tire, (w - 16, h - 14, 10, 14), border_radius=2)
+    py.draw.rect(surf, body, (8, h - 24, w - 16, 16), border_radius=4)
+    py.draw.polygon(surf, dark, [(14, h - 24), (w - 14, h - 24), (w - 18, h - 38), (18, h - 38)])
+    py.draw.polygon(surf, window, [(17, h - 26), (w - 17, h - 26), (w - 20, h - 36), (20, h - 36)]) # Rear glass
+    py.draw.rect(surf, light, (10, h - 20, 10, 5))                     # Left taillight
+    py.draw.rect(surf, light, (w - 20, h - 20, 10, 5))  
+    return surf
 object_f = draw_object_f(tire, body, dark, glass, light)
 object_fl = draw_object_fl(tire, body, dark, glass, light)
 object_l = draw_object_l(tire, body, dark, glass, light)
@@ -116,8 +141,9 @@ object_b = draw_object_b(tire, body, dark, glass, light)
 object_br = py.transform.flip(object_bl, True, False)
 object_r = py.transform.flip(object_l, True, False)
 object_fr = py.transform.flip(object_fl, True, False)
+player_b = draw_player(tire, p_body, p_dark, glass, light)
 
-def raycast(screen, p_angle, p_x, p_y):
+def raycast(screen, p_angle, p_x, p_y, p_z):
     wall_distances = []
     start_angle = p_angle - fov / 2
     for ray in range(num_rays):
@@ -183,7 +209,21 @@ objects = [
         'speed': 2,
         'on_ground': True,
         'sprites': [object_f, object_fr, object_r, object_br, object_b, object_bl, object_l, object_fl],
-    }
+    },
+    {
+        'x': p_x,
+        'vel_x': 0.0,
+        'y': p_y,
+        'vel_y': 0.0,
+        'z': p_z,
+        'vel_z': 0.0,
+        'angle': 0.0 * math.pi/180.0,
+        'job': 'Player',
+        'checkpoints': 0,
+        'speed': 2,
+        'on_ground': True,
+        'sprites': [player_b],
+    },
 ]
 
 def render_objects(screen, p_x, p_y, p_z, p_angle, objects, wall_distances):
@@ -223,7 +263,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, objects, wall_distances):
         scaled_sprite = py.transform.scale(chosen_sprite, (sprite_w, sprite_h))
         floor_y = height//2 + proj_height / 2
         draw_x = int(screen_x - sprite_w / 2)
-        draw_y = int(floor_y - sprite_h - o['z'] - p_z)
+        draw_y = int(floor_y - sprite_h - o['z'] - p_z + 50)
 
         for stripe in range(sprite_w):
             px = draw_x + stripe
@@ -232,14 +272,6 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, objects, wall_distances):
                 if 0 <= ray_idx < len(wall_distances) and perp_dist < wall_distances[ray_idx]:
                     screen.blit(scaled_sprite, (px, draw_y), (stripe, 0, 1, sprite_h))
 
-p_x = 1.5 * tile
-p_y = 1.5 * tile
-p_z = 0.0
-vel_x, vel_y, vel_z = 0.0, 0.0, 0.0
-on_ground = True
-angle = 90 * math.pi/180
-gravity = 1
-
 clock = py.time.Clock()
 run = True
 while run:
@@ -247,9 +279,9 @@ while run:
     for event in py.event.get():
         if event.type == py.QUIT:
             run = False
-    wall_distances = raycast(screen, angle, p_x, p_y)
+    wall_distances = raycast(screen, angle, camera_x, camera_y, camera_z)
     cell = grid[int(p_y/tile)][int(p_x/tile)]
-    render_objects(screen, p_x, p_y, p_z, angle, objects, wall_distances)
+    render_objects(screen, camera_x, camera_y, camera_z, angle, objects, wall_distances)
     keys = py.key.get_pressed()
     vel_x = 0
     vel_y = 0
@@ -280,6 +312,19 @@ while run:
         p_x += vel_x
     if next_cell_y not in (1, 2):
         p_y += vel_y
+    if camera == 'exact':
+        camera_x = p_x
+        camera_y = p_y
+        camera_z = p_z
+    elif camera == 'behind':
+        camera_x = p_x - 50 * dx
+        camera_y = p_y - 50 * dy
+        camera_z = p_z
+    if keys[py.K_1]:
+        camera = 'exact'
+    elif keys[py.K_2]:
+        camera = 'behind'
+
     for o in objects:
         if o['job'] == 'Jump/Go around':
             o['vel_x'] = (grid_checkpoints[o['checkpoints']][0]*tile - o['x'])/100
@@ -323,6 +368,10 @@ while run:
                 o['y'] +=o['vel_y']* o['speed']
             else:
                 o['angle'] += 90 * math.pi/180.0
+        elif o['job'] == 'Player':
+            o['x'] = p_x
+            o['y'] = p_y
+            o['z'] = -p_z
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
