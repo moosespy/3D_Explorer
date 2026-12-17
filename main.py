@@ -157,11 +157,16 @@ def raycast(screen, p_angle, p_x, p_y):
 
 objects = [
     {
-        'x': 2.5 * tile, 
+        'x': 2.5 * tile,
+        'vel_x': 0.0,
         'y': 4.5 * tile,
+        'vel_y': 0.0,
+        'z': 0.0,
+        'vel_z': 0.0,
         'angle': 0.0 * math.pi/180.0,
         'checkpoints': 0,
         'speed': 2,
+        'on_ground': True,
         'sprites': [object_r, object_br, object_b, object_bl, object_l, object_fl, object_f, object_fr],
     }
 ]
@@ -203,7 +208,7 @@ def render_objects(screen, p_x, p_y, p_angle, objects, wall_distances):
         scaled_sprite = py.transform.scale(chosen_sprite, (sprite_w, sprite_h))
         floor_y = height//2 + proj_height / 2
         draw_x = int(screen_x - sprite_w / 2)
-        draw_y = int(floor_y - sprite_h)
+        draw_y = int(floor_y - sprite_h - o['z'])
 
         for stripe in range(sprite_w):
             px = draw_x + stripe
@@ -215,6 +220,7 @@ def render_objects(screen, p_x, p_y, p_angle, objects, wall_distances):
 p_x = 1.5 * tile
 p_y = 1.5 * tile
 angle = 90 * math.pi/180
+gravity = 1
 
 clock = py.time.Clock()
 run = True
@@ -248,19 +254,20 @@ while run:
     if next_cell_y not in (1, 2):
         p_y += vel_y
     for o in objects:
-        odx = math.cos(o['angle'])
-        ody = math.sin(o['angle'])
-        odx = (grid_checkpoints[o['checkpoints']][0]*tile - o['x'])/500
-        ody = (grid_checkpoints[o['checkpoints']][1]*tile - o['y'])/500
+        '''
+        o['vel_x'] = math.cos(o['angle'])
+        o['vel_y'] = math.sin(o['angle'])
+        o['vel_x'] = (grid_checkpoints[o['checkpoints']][0]*tile - o['x'])/500
+        o['vel_y'] = (grid_checkpoints[o['checkpoints']][1]*tile - o['y'])/500
 
-        next_cell_x = grid[int(o['y']//tile)][int((o['x']+odx*o['speed'])//tile)]
-        next_cell_y = grid[int((o['y']+ody*o['speed'])//tile)][int(o['x']//tile)]
+        next_cell_x = grid[int(o['y']//tile)][int((o['x']+o['vel_x']*o['speed'])//tile)]
+        next_cell_y = grid[int((o['y']+o['vel_y']o['speed'])//tile)][int(o['x']//tile)]
         if next_cell_x not in (1, 2):
-            o['x'] += odx * o['speed']
+            o['x'] += o['vel_x'] * o['speed']
         else:
             o['angle'] += 90 * math.pi/180.0
         if next_cell_y not in (1, 2):
-            o['y'] += ody * o['speed']
+            o['y'] +=o['vel_y']* o['speed']
         else:
             o['angle'] += 90 * math.pi/180.0
         if abs(o['x'] - grid_checkpoints[o['checkpoints']][0] * tile) < 0.3 * tile and abs(o['y'] - grid_checkpoints[o['checkpoints']][1] * tile) < 0.3 * tile:
@@ -268,6 +275,16 @@ while run:
                 o['checkpoints'] += 1
             else:
                 o['checkpoints'] = 0
+        '''
+        o['vel_z'] -= gravity
+        if o['z'] <= 0.0:
+            o['z'] = 0.0
+            o['vel_z'] = 0.0
+            o['on_ground'] = True
+        if keys[py.K_w] and o['on_ground']:
+            o['on_ground'] = False
+            o['vel_z'] = 11
+        o['z'] += o['vel_z']
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
