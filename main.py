@@ -41,7 +41,11 @@ grid = [
     [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ]
 ]
 grid_checkpoints = [
-    ()
+    [4.5, 3.5],
+    [11, 1.5],
+    [19.5, 3.5],
+    [19.5, 20.5], 
+    [4.5, 20.5]
 ]
 
 barrier = [125, 125, 125]
@@ -155,9 +159,10 @@ objects = [
     {
         'x': 2.5 * tile, 
         'y': 4.5 * tile,
-        'angle': 180.0 * math.pi/180.0,
+        'angle': 0.0 * math.pi/180.0,
+        'checkpoints': 0,
         'speed': 2,
-        'sprites': [object_f, object_fl, object_l, object_bl, object_b, object_br, object_r, object_fr],
+        'sprites': [object_r, object_br, object_b, object_bl, object_l, object_fl, object_f, object_fr],
     }
 ]
 
@@ -245,6 +250,9 @@ while run:
     for o in objects:
         odx = math.cos(o['angle'])
         ody = math.sin(o['angle'])
+        odx = (grid_checkpoints[o['checkpoints']][0]*tile - o['x'])/500
+        ody = (grid_checkpoints[o['checkpoints']][1]*tile - o['y'])/500
+
         next_cell_x = grid[int(o['y']//tile)][int((o['x']+odx*o['speed'])//tile)]
         next_cell_y = grid[int((o['y']+ody*o['speed'])//tile)][int(o['x']//tile)]
         if next_cell_x not in (1, 2):
@@ -255,6 +263,11 @@ while run:
             o['y'] += ody * o['speed']
         else:
             o['angle'] += 90 * math.pi/180.0
+        if abs(o['x'] - grid_checkpoints[o['checkpoints']][0] * tile) < 0.3 * tile and abs(o['y'] - grid_checkpoints[o['checkpoints']][1] * tile) < 0.3 * tile:
+            if o['checkpoints'] < len(grid_checkpoints) - 1:
+                o['checkpoints'] += 1
+            else:
+                o['checkpoints'] = 0
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
