@@ -17,13 +17,14 @@ vsmem = 10
 p_x = 1.5 * tile
 p_y = 1.5 * tile
 p_z = 0.0
+angle = 90 * math.pi/180
 camera = 'exact'
 camera_x = p_x
 camera_y = p_y
 camera_z = p_z
+camera_angle = angle
 vel_x, vel_y, vel_z = 0.0, 0.0, 0.0
 on_ground = True
-angle = 90 * math.pi/180
 gravity = 1
 
 grid = [
@@ -122,7 +123,18 @@ def draw_object_b(tire, body, dark, window, light):
     py.draw.rect(surf, light, (10, h - 20, 10, 5))                     # Left taillight
     py.draw.rect(surf, light, (w - 20, h - 20, 10, 5))  
     return surf
-def draw_player(tire, body, dark, window, light):
+def draw_player_f(tire, body, dark, window, light):
+    w, h = 64, 48
+    surf = py.Surface((64, 64), py.SRCALPHA)
+    py.draw.rect(surf, tire, (6, h - 14, 10, 14), border_radius=2)      # Left tire
+    py.draw.rect(surf, tire, (w - 16, h - 14, 10, 14), border_radius=2) # Right tire
+    py.draw.rect(surf, body, (8, h - 24, w - 16, 16), border_radius=4)  # Bumper/Hood
+    py.draw.polygon(surf, dark, [(14, h - 24), (w - 14, h - 24), (w - 18, h - 38), (18, h - 38)]) # Cabin
+    py.draw.polygon(surf, window, [(16, h - 25), (w - 16, h - 25), (w - 19, h - 36), (19, h - 36)]) # Windshield
+    py.draw.rect(surf, light, (10, h - 20, 8, 5))                   # Left headlight
+    py.draw.rect(surf, light, (w - 18, h - 20, 8, 5))               # Right headlight
+    return surf
+def draw_player_b(tire, body, dark, window, light):
     w, h = 64, 48
     surf = py.Surface((64, 64), py.SRCALPHA)
     py.draw.rect(surf, tire, (6, h - 14, 10, 14), border_radius=2)
@@ -141,7 +153,8 @@ object_b = draw_object_b(tire, body, dark, glass, light)
 object_br = py.transform.flip(object_bl, True, False)
 object_r = py.transform.flip(object_l, True, False)
 object_fr = py.transform.flip(object_fl, True, False)
-player_b = draw_player(tire, p_body, p_dark, glass, light)
+player_f = draw_player_f(tire, p_body, p_dark, glass, light)
+player_b = draw_player_b(tire, p_body, p_dark, glass, light)
 
 def raycast(screen, p_angle, p_x, p_y, p_z):
     wall_distances = []
@@ -194,7 +207,7 @@ objects = [
         'checkpoints': 0,
         'speed': 2,
         'on_ground': True,
-        'sprites': [object_f, object_fr, object_r, object_br, object_b, object_bl, object_l, object_fl],
+        'sprites': [object_f, object_fl, object_l, object_bl, object_b, object_br, object_r, object_fr],
     },
     {
         'x': 19.5 * tile,
@@ -208,7 +221,7 @@ objects = [
         'checkpoints': 0,
         'speed': 2,
         'on_ground': True,
-        'sprites': [object_f, object_fr, object_r, object_br, object_b, object_bl, object_l, object_fl],
+        'sprites': [object_f, object_fl, object_l, object_bl, object_b, object_br, object_r, object_fr],
     },
     {
         'x': p_x,
@@ -222,7 +235,7 @@ objects = [
         'checkpoints': 0,
         'speed': 2,
         'on_ground': True,
-        'sprites': [player_b],
+        'sprites': [player_b, player_f],
     },
 ]
 
@@ -252,14 +265,17 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, objects, wall_distances):
         
         if sprite_w <= 0 or sprite_h <= 0:
             continue
-
-        num_angles = len(o['sprites'])
-        view_angle = math.atan2(-dy, -dx)
-        rel_angle = (view_angle - o['angle']) % (2 * math.pi)
-
-        slice_size = (2 * math.pi) / num_angles
-        sprite_idx = int((rel_angle + slice_size / 2) % (2 * math.pi) / slice_size)
-        chosen_sprite = o['sprites'][sprite_idx]
+        if o['job'] != 'Player':
+            num_angles = len(o['sprites'])
+            view_angle = math.atan2(-dy, -dx)
+            rel_angle = (view_angle - o['angle']) % (2 * math.pi)
+            slice_size = (2 * math.pi) / num_angles
+            sprite_idx = int((rel_angle + slice_size / 2) % (2 * math.pi) / slice_size)
+            chosen_sprite = o['sprites'][sprite_idx]
+        elif camera == 'behind':
+            chosen_sprite = o['sprites'][0]
+        else:
+            chosen_sprite = o['sprites'][1]
         scaled_sprite = py.transform.scale(chosen_sprite, (sprite_w, sprite_h))
         floor_y = height//2 + proj_height / 2
         draw_x = int(screen_x - sprite_w / 2)
@@ -279,9 +295,9 @@ while run:
     for event in py.event.get():
         if event.type == py.QUIT:
             run = False
-    wall_distances = raycast(screen, angle, camera_x, camera_y, camera_z)
+    wall_distances = raycast(screen, camera_angle, camera_x, camera_y, camera_z)
     cell = grid[int(p_y/tile)][int(p_x/tile)]
-    render_objects(screen, camera_x, camera_y, camera_z, angle, objects, wall_distances)
+    render_objects(screen, camera_x, camera_y, camera_z, camera_angle, objects, wall_distances)
     keys = py.key.get_pressed()
     vel_x = 0
     vel_y = 0
@@ -316,14 +332,44 @@ while run:
         camera_x = p_x
         camera_y = p_y
         camera_z = p_z
+        camera_angle = angle
     elif camera == 'behind':
         camera_x = p_x - 50 * dx
         camera_y = p_y - 50 * dy
         camera_z = p_z
+        camera_angle = angle
+        i = 0
+        while 1:
+            camera_cell = grid[int(camera_y//tile)][int(camera_x//tile)]
+            if camera_cell in (1, 2):
+                i += 1
+                camera_x = p_x - (50 - i) * dx
+                camera_y = p_y - (50 - i) * dy
+            else:
+                break
+    elif camera == 'front':
+        camera_x = p_x + 50 * dx
+        camera_y = p_y + 50 * dy
+        camera_z = p_z
+        camera_angle = angle + 180 * math.pi/180
+        i = 0
+        while 1:
+            if camera_y//tile > len(grid) or camera_y//tile < 0 or camera_x//tile > len(grid[0]) or camera_x//tile < 0:
+                i += 20
+            else:
+                camera_cell = grid[int(camera_y//tile)][int(camera_x//tile)]
+            if camera_cell in (1, 2):
+                i += 1
+                camera_x = p_x + (50 - i) * dx
+                camera_y = p_y + (50 - i) * dy
+            else:
+                break
     if keys[py.K_1]:
         camera = 'exact'
     elif keys[py.K_2]:
         camera = 'behind'
+    elif keys[py.K_3]:
+        camera = 'front'
 
     for o in objects:
         if o['job'] == 'Jump/Go around':
