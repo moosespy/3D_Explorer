@@ -139,17 +139,17 @@ def raycast(screen, p_angle, p_x, p_y):
             proj_height = min(height, (tile * height) / (cdepth+0.0001))
             floor_y = int((height + proj_height) // 2)
             if cell == 1:
-                py.draw.rect(screen, (int(max(barrier[0] - (cdepth/color_adjust), 0)), int(max(barrier[1] - (cdepth/color_adjust), 0)), int(max(barrier[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
+                py.draw.rect(screen, (int(max(barrier[0] - (cdepth/color_adjust), 0)), int(max(barrier[1] - (cdepth/color_adjust), 0)), int(max(barrier[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2 - p_z, scale + 1, proj_height))
                 break
             elif cell == 2:
-                py.draw.rect(screen, (int(max(glass[0] - (cdepth/color_adjust), 0)), int(max(glass[1] - (cdepth/color_adjust), 0)), int(max(glass[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
+                py.draw.rect(screen, (int(max(glass[0] - (cdepth/color_adjust), 0)), int(max(glass[1] - (cdepth/color_adjust), 0)), int(max(glass[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2 - p_z, scale + 1, proj_height))
                 break
             elif cell == 3:
                 if floor_y < last_floor_y:
-                    py.draw.rect(screen, (int(max(gravel[0] - (cdepth/color_adjust), 0)), int(max(gravel[1] - (cdepth/color_adjust), 0)), int(max(gravel[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, last_floor_y - floor_y))
+                    py.draw.rect(screen, (int(max(gravel[0] - (cdepth/color_adjust), 0)), int(max(gravel[1] - (cdepth/color_adjust), 0)), int(max(gravel[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y - p_z, scale + 1, last_floor_y - floor_y))
             elif cell == 4:
                 if floor_y < last_floor_y:
-                    py.draw.rect(screen, (int(max(floor3[0] - (cdepth/color_adjust), 0)), int(max(floor3[1] - (cdepth/color_adjust), 0)), int(max(floor3[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, last_floor_y - floor_y))
+                    py.draw.rect(screen, (int(max(floor3[0] - (cdepth/color_adjust), 0)), int(max(floor3[1] - (cdepth/color_adjust), 0)), int(max(floor3[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y - p_z, scale + 1, last_floor_y - floor_y))
             if floor_y < last_floor_y:
                 last_floor_y = floor_y            
         wall_distances.append(wall_distance)
@@ -164,14 +164,29 @@ objects = [
         'z': 0.0,
         'vel_z': 0.0,
         'angle': 0.0 * math.pi/180.0,
+        'job': 'Jump/Go around',
         'checkpoints': 0,
         'speed': 2,
         'on_ground': True,
-        'sprites': [object_r, object_br, object_b, object_bl, object_l, object_fl, object_f, object_fr],
+        'sprites': [object_f, object_fr, object_r, object_br, object_b, object_bl, object_l, object_fl],
+    },
+    {
+        'x': 19.5 * tile,
+        'vel_x': 0.0,
+        'y': 19.5 * tile,
+        'vel_y': 0.0,
+        'z': 0.0,
+        'vel_z': 0.0,
+        'angle': 0.0 * math.pi/180.0,
+        'job': 'Follow',
+        'checkpoints': 0,
+        'speed': 2,
+        'on_ground': True,
+        'sprites': [object_f, object_fr, object_r, object_br, object_b, object_bl, object_l, object_fl],
     }
 ]
 
-def render_objects(screen, p_x, p_y, p_angle, objects, wall_distances):
+def render_objects(screen, p_x, p_y, p_z, p_angle, objects, wall_distances):
     visible_objects = []
     for o in objects:
         dx = o['x'] - p_x
@@ -208,7 +223,7 @@ def render_objects(screen, p_x, p_y, p_angle, objects, wall_distances):
         scaled_sprite = py.transform.scale(chosen_sprite, (sprite_w, sprite_h))
         floor_y = height//2 + proj_height / 2
         draw_x = int(screen_x - sprite_w / 2)
-        draw_y = int(floor_y - sprite_h - o['z'])
+        draw_y = int(floor_y - sprite_h - o['z'] - p_z)
 
         for stripe in range(sprite_w):
             px = draw_x + stripe
@@ -219,6 +234,9 @@ def render_objects(screen, p_x, p_y, p_angle, objects, wall_distances):
 
 p_x = 1.5 * tile
 p_y = 1.5 * tile
+p_z = 0.0
+vel_x, vel_y, vel_z = 0.0, 0.0, 0.0
+on_ground = True
 angle = 90 * math.pi/180
 gravity = 1
 
@@ -231,10 +249,15 @@ while run:
             run = False
     wall_distances = raycast(screen, angle, p_x, p_y)
     cell = grid[int(p_y/tile)][int(p_x/tile)]
-    render_objects(screen, p_x, p_y, angle, objects, wall_distances)
+    render_objects(screen, p_x, p_y, p_z, angle, objects, wall_distances)
     keys = py.key.get_pressed()
     vel_x = 0
     vel_y = 0
+    vel_z += gravity
+    if p_z >= 0.0:
+        vel_z = 0.0
+        p_z = 0.0
+        on_ground = True
     dx = math.cos(angle) * 2
     dy = math.sin(angle) * 2
     if keys[py.K_UP]:
@@ -247,6 +270,10 @@ while run:
         angle -= 1 * math.pi/180
     if keys[py.K_RIGHT]:
         angle += 1 * math.pi/180
+    if keys[py.K_SPACE] and on_ground:
+        on_ground = False
+        vel_z = -22
+    p_z += vel_z
     next_cell_x = grid[int(p_y//tile)][int((p_x+vel_x+dx)//tile)]
     next_cell_y = grid[int((p_y+vel_y+dy)//tile)][int(p_x//tile)]
     if next_cell_x not in (1, 2):
@@ -254,37 +281,48 @@ while run:
     if next_cell_y not in (1, 2):
         p_y += vel_y
     for o in objects:
-        '''
-        o['vel_x'] = math.cos(o['angle'])
-        o['vel_y'] = math.sin(o['angle'])
-        o['vel_x'] = (grid_checkpoints[o['checkpoints']][0]*tile - o['x'])/500
-        o['vel_y'] = (grid_checkpoints[o['checkpoints']][1]*tile - o['y'])/500
-
-        next_cell_x = grid[int(o['y']//tile)][int((o['x']+o['vel_x']*o['speed'])//tile)]
-        next_cell_y = grid[int((o['y']+o['vel_y']o['speed'])//tile)][int(o['x']//tile)]
-        if next_cell_x not in (1, 2):
-            o['x'] += o['vel_x'] * o['speed']
-        else:
-            o['angle'] += 90 * math.pi/180.0
-        if next_cell_y not in (1, 2):
-            o['y'] +=o['vel_y']* o['speed']
-        else:
-            o['angle'] += 90 * math.pi/180.0
-        if abs(o['x'] - grid_checkpoints[o['checkpoints']][0] * tile) < 0.3 * tile and abs(o['y'] - grid_checkpoints[o['checkpoints']][1] * tile) < 0.3 * tile:
-            if o['checkpoints'] < len(grid_checkpoints) - 1:
-                o['checkpoints'] += 1
+        if o['job'] == 'Jump/Go around':
+            o['vel_x'] = (grid_checkpoints[o['checkpoints']][0]*tile - o['x'])/100
+            o['vel_y'] = (grid_checkpoints[o['checkpoints']][1]*tile - o['y'])/100
+            o['angle'] = math.atan2(o['vel_y'], o['vel_x'])
+            next_cell_x = grid[int(o['y']//tile)][int((o['x']+o['vel_x']*o['speed'])//tile)]
+            next_cell_y = grid[int((o['y']+o['vel_y']*o['speed'])//tile)][int(o['x']//tile)]
+            if next_cell_x not in (1, 2):
+                o['x'] += o['vel_x'] * o['speed']
             else:
-                o['checkpoints'] = 0
-        '''
-        o['vel_z'] -= gravity
-        if o['z'] <= 0.0:
-            o['z'] = 0.0
-            o['vel_z'] = 0.0
-            o['on_ground'] = True
-        if keys[py.K_w] and o['on_ground']:
-            o['on_ground'] = False
-            o['vel_z'] = 11
-        o['z'] += o['vel_z']
+                o['angle'] += 90 * math.pi/180.0
+            if next_cell_y not in (1, 2):
+                o['y'] +=o['vel_y']* o['speed']
+            else:
+                o['angle'] += 90 * math.pi/180.0
+            if abs(o['x'] - grid_checkpoints[o['checkpoints']][0] * tile) < 0.3 * tile and abs(o['y'] - grid_checkpoints[o['checkpoints']][1] * tile) < 0.3 * tile:
+                if o['checkpoints'] < len(grid_checkpoints) - 1:
+                    o['checkpoints'] += 1
+                else:
+                    o['checkpoints'] = 0
+            o['vel_z'] -= gravity
+            if o['z'] <= 0.0:
+                o['z'] = 0.0
+                o['vel_z'] = 0.0
+                o['on_ground'] = True
+            if o['on_ground']:
+                o['on_ground'] = False
+                o['vel_z'] = 11
+            o['z'] += o['vel_z']
+        elif o['job'] == 'Follow':
+            o['vel_x'] = (p_x - o['x'])/100
+            o['vel_y'] = (p_y - o['y'])/100
+            o['angle'] = math.atan2(o['vel_y'], o['vel_x'])
+            next_cell_x = grid[int(o['y']//tile)][int((o['x']+o['vel_x']*o['speed'])//tile)]
+            next_cell_y = grid[int((o['y']+o['vel_y']*o['speed'])//tile)][int(o['x']//tile)]
+            if next_cell_x not in (1, 2):
+                o['x'] += o['vel_x'] * o['speed']
+            else:
+                o['angle'] += 90 * math.pi/180.0
+            if next_cell_y not in (1, 2):
+                o['y'] +=o['vel_y']* o['speed']
+            else:
+                o['angle'] += 90 * math.pi/180.0
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
