@@ -188,7 +188,7 @@ def raycast(screen, p_angle, p_x, p_y, p_z):
             surface_y = last_floor_y
             if cell in floor_types:
                 f_color, f_height = floor_types[cell]
-                surface_y = int(floor_y - (proj_height * f_height) - p_z)
+                surface_y = int(floor_y - (proj_height * f_height))
                 color = (
                     int(max(f_color[0] - (cdepth/color_adjust), 0)), 
                     int(max(f_color[1] - (cdepth/color_adjust), 0)), 
@@ -235,7 +235,8 @@ def raycast(screen, p_angle, p_x, p_y, p_z):
             if surface_y < last_floor_y:
                 last_floor_y = surface_y  
         for color, rect in reversed(draw_queue):
-            py.draw.rect(screen, color, rect)
+            screen.fill(color, rect)
+        draw_queue.clear()
         wall_distances.append(wall_distance)
     return wall_distances
 
