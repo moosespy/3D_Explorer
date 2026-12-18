@@ -166,6 +166,7 @@ floor_types = {
 def raycast(screen, p_angle, p_x, p_y, p_z):
     wall_distances = []
     start_angle = p_angle - fov / 2
+    draw_queue = []
     for ray in range(num_rays):
         angle = start_angle + ray * delta_angle
         sin_a = math.sin(angle)
@@ -193,8 +194,14 @@ def raycast(screen, p_angle, p_x, p_y, p_z):
                     int(max(f_color[1] - (cdepth/color_adjust), 0)), 
                     int(max(f_color[2] - (cdepth/color_adjust), 0))
                 )
+                rect = (
+                    ray * scale, 
+                    surface_y - p_z, 
+                    scale + 1, 
+                    last_floor_y - surface_y
+                )
                 if surface_y < last_floor_y:
-                    py.draw.rect(screen, color, (ray * scale, surface_y - p_z, scale + 1, last_floor_y - surface_y))
+                    draw_queue.append((color, rect))
             else: 
                 surface_y = floor_y
             if cell == 1:
@@ -203,7 +210,13 @@ def raycast(screen, p_angle, p_x, p_y, p_z):
                     int(max(barrier[1] - (cdepth/color_adjust), 0)), 
                     int(max(barrier[2] - (cdepth/color_adjust), 0))
                 )
-                py.draw.rect(screen, color, (ray * scale, (height - proj_height) // 2 - p_z, scale + 1, proj_height))
+                rect = (
+                    ray * scale, 
+                    (height - proj_height) // 2 - p_z, 
+                    scale + 1, 
+                    proj_height
+                )
+                draw_queue.append((color, rect))
                 break
             elif cell == 2:
                 color = (
@@ -211,10 +224,18 @@ def raycast(screen, p_angle, p_x, p_y, p_z):
                     int(max(glass[1] - (cdepth/color_adjust), 0)), 
                     int(max(glass[2] - (cdepth/color_adjust), 0))
                 )
-                py.draw.rect(screen, color, (ray * scale, (height - proj_height) // 2 - p_z, scale + 1, proj_height))
+                rect = (
+                    ray * scale, 
+                    (height - proj_height) // 2 - p_z,
+                    scale + 1, 
+                    proj_height
+                )
+                draw_queue.append((color, rect))
                 break       
             if surface_y < last_floor_y:
-                last_floor_y = surface_y     
+                last_floor_y = surface_y  
+        for color, rect in reversed(draw_queue):
+            py.draw.rect(screen, color, rect)
         wall_distances.append(wall_distance)
     return wall_distances
 
