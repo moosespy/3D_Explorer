@@ -8,7 +8,7 @@ height = 500
 screen = py.display.set_mode((width, height))
 
 fov = math.pi/3
-num_rays = 120
+num_rays = 100
 delta_angle = fov/num_rays
 scale = width//num_rays
 tile = 64
@@ -188,15 +188,30 @@ def raycast(screen, p_angle, p_x, p_y, p_z):
             if cell in floor_types:
                 f_color, f_height = floor_types[cell]
                 surface_y = int(floor_y - (proj_height * f_height) - p_z)
+                color = (
+                    int(max(f_color[0] - (cdepth/color_adjust), 0)), 
+                    int(max(f_color[1] - (cdepth/color_adjust), 0)), 
+                    int(max(f_color[2] - (cdepth/color_adjust), 0))
+                )
                 if surface_y < last_floor_y:
-                    py.draw.rect(screen, (int(max(f_color[0] - (cdepth/color_adjust), 0)), int(max(f_color[1] - (cdepth/color_adjust), 0)), int(max(f_color[2] - (cdepth/color_adjust), 0))), (ray * scale, surface_y - p_z, scale + 1, last_floor_y - surface_y))
+                    py.draw.rect(screen, color, (ray * scale, surface_y - p_z, scale + 1, last_floor_y - surface_y))
             else: 
                 surface_y = floor_y
             if cell == 1:
-                py.draw.rect(screen, (int(max(barrier[0] - (cdepth/color_adjust), 0)), int(max(barrier[1] - (cdepth/color_adjust), 0)), int(max(barrier[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2 - p_z, scale + 1, proj_height))
+                color = (
+                    int(max(barrier[0] - (cdepth/color_adjust), 0)), 
+                    int(max(barrier[1] - (cdepth/color_adjust), 0)), 
+                    int(max(barrier[2] - (cdepth/color_adjust), 0))
+                )
+                py.draw.rect(screen, color, (ray * scale, (height - proj_height) // 2 - p_z, scale + 1, proj_height))
                 break
             elif cell == 2:
-                py.draw.rect(screen, (int(max(glass[0] - (cdepth/color_adjust), 0)), int(max(glass[1] - (cdepth/color_adjust), 0)), int(max(glass[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2 - p_z, scale + 1, proj_height))
+                color = (
+                    int(max(glass[0] - (cdepth/color_adjust), 0)), 
+                    int(max(glass[1] - (cdepth/color_adjust), 0)), 
+                    int(max(glass[2] - (cdepth/color_adjust), 0))
+                )
+                py.draw.rect(screen, color, (ray * scale, (height - proj_height) // 2 - p_z, scale + 1, proj_height))
                 break       
             if surface_y < last_floor_y:
                 last_floor_y = surface_y     
