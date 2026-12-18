@@ -203,7 +203,21 @@ objects = [
         'z': 0.0,
         'vel_z': 0.0,
         'angle': 0.0 * math.pi/180.0,
-        'job': 'Jump/Go around',
+        'job': 'Go around',
+        'checkpoints': 0,
+        'speed': 2,
+        'on_ground': True,
+        'sprites': [object_f, object_fl, object_l, object_bl, object_b, object_br, object_r, object_fr],
+    },
+    {
+        'x': 20.5 * tile,
+        'vel_x': 0.0,
+        'y': 20.5 * tile,
+        'vel_y': 0.0,
+        'z': 0.0,
+        'vel_z': 0.0,
+        'angle': 0.0 * math.pi/180.0,
+        'job': 'Jump',
         'checkpoints': 0,
         'speed': 2,
         'on_ground': True,
@@ -247,6 +261,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, objects, wall_distances):
         dist = math.hypot(dx, dy)
         visible_objects.append((dist, o, dx, dy))
     proj_coeff = tile * height
+    visible_objects.sort(key=lambda item: item[0], reverse=True)
     for dist, o, dx, dy in visible_objects:
         if dist < 1:
             continue
@@ -372,7 +387,7 @@ while run:
         camera = 'front'
 
     for o in objects:
-        if o['job'] == 'Jump/Go around':
+        if o['job'] == 'Go around':
             o['vel_x'] = (grid_checkpoints[o['checkpoints']][0]*tile - o['x'])/100
             o['vel_y'] = (grid_checkpoints[o['checkpoints']][1]*tile - o['y'])/100
             o['angle'] = math.atan2(o['vel_y'], o['vel_x'])
@@ -391,6 +406,7 @@ while run:
                     o['checkpoints'] += 1
                 else:
                     o['checkpoints'] = 0
+        elif o['job'] == 'Jump':
             o['vel_z'] -= gravity
             if o['z'] <= 0.0:
                 o['z'] = 0.0
