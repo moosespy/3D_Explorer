@@ -35,7 +35,7 @@ grid = [
     [ 1, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 2 ],
     [ 2, 0, 0, 0, 0, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 1 ],
     [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
-    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 5, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
     [ 1, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
     [ 1, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
     [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
@@ -70,6 +70,7 @@ dark = [140, 0, 0]
 p_dark = [0, 0, 70]
 gravel = [178, 90, 10]
 floor3 = [255, 255, 255]
+box = [42, 168, 201]
 light = [255, 255, 180]
 
 
@@ -156,6 +157,12 @@ object_fr = py.transform.flip(object_fl, True, False)
 player_f = draw_player_f(tire, p_body, p_dark, glass, light)
 player_b = draw_player_b(tire, p_body, p_dark, glass, light)
 
+floor_types = {
+    3:(gravel, 0.0),
+    4:(floor3, 0.0),
+    5:(box, 0.5),
+}
+
 def raycast(screen, p_angle, p_x, p_y, p_z):
     wall_distances = []
     start_angle = p_angle - fov / 2
@@ -165,7 +172,7 @@ def raycast(screen, p_angle, p_x, p_y, p_z):
         cos_a = math.cos(angle)
         wall_distance = float('inf')
         cos_diff = math.cos(p_angle - angle)
-        last_floor_y = height
+        last_floor_y = height - p_z
         for depth in range(1, round(width), vsmem):
             target_x = p_x + depth * cos_a
             target_y = p_y + depth * sin_a
@@ -177,20 +184,22 @@ def raycast(screen, p_angle, p_x, p_y, p_z):
             color_adjust = 3
             proj_height = min(height, (tile * height) / (cdepth+0.0001))
             floor_y = int((height + proj_height) // 2)
+            surface_y = last_floor_y
+            if cell in floor_types:
+                f_color, f_height = floor_types[cell]
+                surface_y = int(floor_y - (proj_height * f_height) - p_z)
+                if surface_y < last_floor_y:
+                    py.draw.rect(screen, (int(max(f_color[0] - (cdepth/color_adjust), 0)), int(max(f_color[1] - (cdepth/color_adjust), 0)), int(max(f_color[2] - (cdepth/color_adjust), 0))), (ray * scale, surface_y - p_z, scale + 1, last_floor_y - surface_y))
+            else: 
+                surface_y = floor_y
             if cell == 1:
                 py.draw.rect(screen, (int(max(barrier[0] - (cdepth/color_adjust), 0)), int(max(barrier[1] - (cdepth/color_adjust), 0)), int(max(barrier[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2 - p_z, scale + 1, proj_height))
                 break
             elif cell == 2:
                 py.draw.rect(screen, (int(max(glass[0] - (cdepth/color_adjust), 0)), int(max(glass[1] - (cdepth/color_adjust), 0)), int(max(glass[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2 - p_z, scale + 1, proj_height))
-                break
-            elif cell == 3:
-                if floor_y < last_floor_y:
-                    py.draw.rect(screen, (int(max(gravel[0] - (cdepth/color_adjust), 0)), int(max(gravel[1] - (cdepth/color_adjust), 0)), int(max(gravel[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y - p_z, scale + 1, last_floor_y - floor_y))
-            elif cell == 4:
-                if floor_y < last_floor_y:
-                    py.draw.rect(screen, (int(max(floor3[0] - (cdepth/color_adjust), 0)), int(max(floor3[1] - (cdepth/color_adjust), 0)), int(max(floor3[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y - p_z, scale + 1, last_floor_y - floor_y))
-            if floor_y < last_floor_y:
-                last_floor_y = floor_y            
+                break       
+            if surface_y < last_floor_y:
+                last_floor_y = surface_y     
         wall_distances.append(wall_distance)
     return wall_distances
 
