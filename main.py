@@ -1,5 +1,6 @@
 import pygame as py
 import sys
+import os
 import math
 import random
 py.init()
@@ -25,7 +26,7 @@ camera_z = p_z
 camera_angle = angle
 vel_x, vel_y, vel_z = 0.0, 0.0, 0.0
 on_ground = True
-gravity = 1
+gravity = 0.01
 
 grid = [
     [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
@@ -34,12 +35,12 @@ grid = [
     [ 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1 ],
     [ 1, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 2 ],
     [ 2, 0, 0, 0, 0, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 1 ],
-    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
-    [ 1, 0, 5, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
-    [ 1, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
-    [ 1, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
-    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
-    [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 5, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 6, 0, 0, 3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 7, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 8, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 9, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
     [ 1, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
     [ 1, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 2 ],
     [ 1, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 2 ],
@@ -53,13 +54,6 @@ grid = [
     [ 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
     [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ]
 ]
-grid_checkpoints = [
-    [4.5, 3.5],
-    [11, 1.5],
-    [19.5, 3.5],
-    [19.5, 20.5], 
-    [4.5, 20.5]
-]
 
 barrier = [125, 125, 125]
 glass = [50, 77, 126]
@@ -71,8 +65,8 @@ p_dark = [0, 0, 70]
 gravel = [178, 90, 10]
 floor3 = [255, 255, 255]
 box = [42, 168, 201]
+box_top = [255, 128, 0]
 light = [255, 255, 180]
-
 
 def draw_object_f(tire, body, dark, window, light):
     w, h = 64, 48
@@ -156,90 +150,13 @@ object_r = py.transform.flip(object_l, True, False)
 object_fr = py.transform.flip(object_fl, True, False)
 player_f = draw_player_f(tire, p_body, p_dark, glass, light)
 player_b = draw_player_b(tire, p_body, p_dark, glass, light)
-
-floor_types = {
-    3:(gravel, 0.0),
-    4:(floor3, 0.0),
-    5:(box, 0.5),
-}
-
-def raycast(screen, p_angle, p_x, p_y, p_z):
-    wall_distances = []
-    start_angle = p_angle - fov / 2
-    draw_queue = []
-    for ray in range(num_rays):
-        angle = start_angle + ray * delta_angle
-        sin_a = math.sin(angle)
-        cos_a = math.cos(angle)
-        wall_distance = float('inf')
-        cos_diff = math.cos(p_angle - angle)
-        last_floor_y = height - p_z
-        for depth in range(1, round(width), vsmem):
-            target_x = p_x + depth * cos_a
-            target_y = p_y + depth * sin_a
-            col = int(target_x // tile)
-            row = int(target_y // tile)
-            cell = grid[row][col]
-            wall_distance = depth * cos_diff
-            cdepth = depth * cos_diff
-            color_adjust = 3
-            proj_height = min(height, (tile * height) / (cdepth+0.0001))
-            floor_y = int((height + proj_height) // 2)
-            surface_y = last_floor_y
-            if cell in floor_types:
-                f_color, f_height = floor_types[cell]
-                surface_y = int(floor_y - (proj_height * f_height))
-                color = (
-                    int(max(f_color[0] - (cdepth/color_adjust), 0)), 
-                    int(max(f_color[1] - (cdepth/color_adjust), 0)), 
-                    int(max(f_color[2] - (cdepth/color_adjust), 0))
-                )
-                rect = (
-                    ray * scale, 
-                    surface_y - p_z, 
-                    scale + 1, 
-                    last_floor_y - surface_y
-                )
-                if surface_y < last_floor_y:
-                    draw_queue.append((color, rect))
-            else: 
-                surface_y = floor_y
-            if cell == 1:
-                color = (
-                    int(max(barrier[0] - (cdepth/color_adjust), 0)), 
-                    int(max(barrier[1] - (cdepth/color_adjust), 0)), 
-                    int(max(barrier[2] - (cdepth/color_adjust), 0))
-                )
-                rect = (
-                    ray * scale, 
-                    (height - proj_height) // 2 - p_z, 
-                    scale + 1, 
-                    proj_height
-                )
-                draw_queue.append((color, rect))
-                break
-            elif cell == 2:
-                color = (
-                    int(max(glass[0] - (cdepth/color_adjust), 0)), 
-                    int(max(glass[1] - (cdepth/color_adjust), 0)), 
-                    int(max(glass[2] - (cdepth/color_adjust), 0))
-                )
-                rect = (
-                    ray * scale, 
-                    (height - proj_height) // 2 - p_z,
-                    scale + 1, 
-                    proj_height
-                )
-                draw_queue.append((color, rect))
-                break       
-            if surface_y < last_floor_y:
-                last_floor_y = surface_y  
-        for color, rect in reversed(draw_queue):
-            screen.fill(color, rect)
-        draw_queue.clear()
-        wall_distances.append(wall_distance)
-    return wall_distances
-
+grid_checkpoints = [
+    [4.5, 3.5],
+    [11, 1.5],
+    [19.5, 3.5],
+    [19.5, 20.5], 
+    [4.5, 20.5]
+]
 objects = [
     {
         'x': 2.5 * tile,
@@ -298,6 +215,104 @@ objects = [
         'sprites': [player_b, player_f],
     },
 ]
+floor_types = {
+    3:(gravel, gravel, 0.0),
+    4:(floor3, floor3, 0.0),
+    5:(box, box_top, 0.3),
+    6:(box, box_top, 0.6),
+    7:(box, box_top, 0.9),
+    8:(box, box_top, 1.2),
+    9:(box, box_top, 1.5)
+}
+def raycast(screen, p_angle, p_x, p_y, p_z):
+    wall_distances = []
+    start_angle = p_angle - fov / 2
+    draw_queue = []
+    for ray in range(num_rays):
+        angle = start_angle + ray * delta_angle
+        sin_a = math.sin(angle)
+        cos_a = math.cos(angle)
+        wall_distance = float('inf')
+        cos_diff = math.cos(p_angle - angle)
+        last_floor_y = height
+        last_col, last_row = -1, -1
+        for depth in range(1, round(width), vsmem):
+            target_x = p_x + depth * cos_a
+            target_y = p_y + depth * sin_a
+            col = int(target_x // tile)
+            row = int(target_y // tile)
+            cell = grid[row][col]
+            if last_col != col or last_row != row:
+                side_color = True
+            else:
+                side_color = False
+            wall_distance = depth * cos_diff
+            cdepth = depth * cos_diff
+            color_adjust = 3
+            proj_height = (tile * height) / (cdepth+0.0001)
+            z_offset = proj_height * p_z
+            floor_y = int(z_offset + (height + proj_height) // 2)
+            if cell in floor_types:
+                f_color, f_color2, f_height = floor_types[cell]
+                surface_y = int(floor_y - (proj_height * f_height))
+                if side_color:
+                    color = (
+                        int(max(f_color[0] - (cdepth/color_adjust), 0)), 
+                        int(max(f_color[1] - (cdepth/color_adjust), 0)), 
+                        int(max(f_color[2] - (cdepth/color_adjust), 0))
+                    )
+                else:
+                    color = (
+                        int(max(f_color2[0] - (cdepth/color_adjust), 0)), 
+                        int(max(f_color2[1] - (cdepth/color_adjust), 0)), 
+                        int(max(f_color2[2] - (cdepth/color_adjust), 0))
+                    )
+                rect = (
+                    ray * scale,
+                    surface_y, 
+                    scale + 1, 
+                    last_floor_y - surface_y
+                )
+                if surface_y < last_floor_y:
+                    draw_queue.append((color, rect))
+            else: 
+                surface_y = floor_y
+            if cell == 1:
+                color = (
+                    int(max(barrier[0] - (cdepth/color_adjust), 0)), 
+                    int(max(barrier[1] - (cdepth/color_adjust), 0)), 
+                    int(max(barrier[2] - (cdepth/color_adjust), 0))
+                )
+                rect = (
+                    ray * scale, 
+                    int((height - proj_height) // 2 + z_offset), 
+                    scale + 1, 
+                    proj_height
+                )
+                draw_queue.append((color, rect))
+                break
+            elif cell == 2:
+                color = (
+                    int(max(glass[0] - (cdepth/color_adjust), 0)), 
+                    int(max(glass[1] - (cdepth/color_adjust), 0)), 
+                    int(max(glass[2] - (cdepth/color_adjust), 0))
+                )
+                rect = (
+                    ray * scale, 
+                    int((height - proj_height) // 2 + z_offset), 
+                    scale + 1, 
+                    proj_height
+                )
+                draw_queue.append((color, rect))
+                break       
+            if surface_y < last_floor_y:
+                last_floor_y = surface_y  
+            last_col, last_row = col, row
+        for color, rect in reversed(draw_queue):
+            screen.fill(color, rect)
+        draw_queue.clear()
+        wall_distances.append(wall_distance)
+    return wall_distances
 
 def render_objects(screen, p_x, p_y, p_z, p_angle, objects, wall_distances):
     visible_objects = []
@@ -320,7 +335,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, objects, wall_distances):
         screen_x = (0.5 + angle_diff / fov) * width
         perp_dist = dist * math.cos(angle_diff)
         proj_height = proj_coeff / (perp_dist + 0.0001)
-
+        z_offset = proj_height * p_z
         sprite_h = int(proj_height * 0.5)
         sprite_w = int(sprite_h * (o['sprites'][0].get_width() / o['sprites'][0].get_height()))
         
@@ -340,7 +355,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, objects, wall_distances):
         scaled_sprite = py.transform.scale(chosen_sprite, (sprite_w, sprite_h))
         floor_y = height//2 + proj_height / 2
         draw_x = int(screen_x - sprite_w / 2)
-        draw_y = int(floor_y - sprite_h - o['z'] - p_z + 50)
+        draw_y = int(floor_y - sprite_h - (proj_height * (p_z - o['z'])) + z_offset)
 
         for stripe in range(sprite_w):
             px = draw_x + stripe
@@ -362,11 +377,22 @@ while run:
     keys = py.key.get_pressed()
     vel_x = 0
     vel_y = 0
-    vel_z += gravity
-    if p_z >= 0.0:
+    vel_z -= gravity
+    p_z += vel_z
+    r = 2
+    foot_cells = (
+        grid[int((p_y - r) // tile)][int((p_x - r) // tile)],
+        grid[int((p_y - r) // tile)][int((p_x + r) // tile)],
+        grid[int((p_y + r) // tile)][int((p_x - r) // tile)],
+        grid[int((p_y + r) // tile)][int((p_x + r) // tile)]
+    )
+    ground_z = max((floor_types[cell][2] if cell in floor_types else 0.0) for cell in foot_cells)
+    if p_z <= ground_z and vel_z <= 0:
         vel_z = 0.0
-        p_z = 0.0
+        p_z = ground_z
         on_ground = True
+    else:
+        on_ground = False
     dx = math.cos(angle) * 2
     dy = math.sin(angle) * 2
     if keys[py.K_UP]:
@@ -381,13 +407,14 @@ while run:
         angle += 1 * math.pi/180
     if keys[py.K_SPACE] and on_ground:
         on_ground = False
-        vel_z = -22
-    p_z += vel_z
+        vel_z = 0.15
     next_cell_x = grid[int(p_y//tile)][int((p_x+vel_x+dx)//tile)]
     next_cell_y = grid[int((p_y+vel_y+dy)//tile)][int(p_x//tile)]
-    if next_cell_x not in (1, 2):
+    next_height_x = floor_types[next_cell_x][2] if next_cell_x in floor_types else 0.0
+    next_height_y = floor_types[next_cell_y][2] if next_cell_y in floor_types else 0.0
+    if next_cell_x not in (1, 2) and not (next_cell_x in floor_types and p_z < next_height_x):
         p_x += vel_x
-    if next_cell_y not in (1, 2):
+    if next_cell_y not in (1, 2) and not (next_cell_y in floor_types and p_z < next_height_y):
         p_y += vel_y
     if camera == 'exact':
         camera_x = p_x
@@ -402,7 +429,7 @@ while run:
         i = 0
         while 1:
             camera_cell = grid[int(camera_y//tile)][int(camera_x//tile)]
-            if camera_cell in (1, 2):
+            if camera_cell in (1, 2, 5):
                 i += 1
                 camera_x = p_x - (50 - i) * dx
                 camera_y = p_y - (50 - i) * dy
