@@ -70,7 +70,7 @@ light = [255, 255, 180]
 
 def draw_object_f(tire, body, dark, window, light):
     w, h = 64, 48
-    surf = py.Surface((64, 64), py.SRCALPHA)
+    surf = py.Surface((64, 48), py.SRCALPHA)
     py.draw.rect(surf, tire, (6, h - 14, 10, 14), border_radius=2)      # Left tire
     py.draw.rect(surf, tire, (w - 16, h - 14, 10, 14), border_radius=2) # Right tire
     py.draw.rect(surf, body, (8, h - 24, w - 16, 16), border_radius=4)  # Bumper/Hood
@@ -81,7 +81,7 @@ def draw_object_f(tire, body, dark, window, light):
     return surf
 def draw_object_fl(tire, body, dark, window, light):
     w, h = 64, 48
-    surf = py.Surface((64, 64), py.SRCALPHA)
+    surf = py.Surface((64, 48), py.SRCALPHA)
     py.draw.ellipse(surf, tire, (10, h - 14, 12, 14))
     py.draw.ellipse(surf, tire, (w - 22, h - 16, 10, 12))
     py.draw.polygon(surf, body, [(8, h - 10), (w - 10, h - 14), (w - 8, h - 24), (12, h - 22)])
@@ -91,7 +91,7 @@ def draw_object_fl(tire, body, dark, window, light):
     return surf
 def draw_object_l(tire, body, dark, window, light):
     w, h = 64, 48
-    surf = py.Surface((64, 64), py.SRCALPHA)
+    surf = py.Surface((64, 48), py.SRCALPHA)
     py.draw.rect(surf, body, (4, h - 22, w - 8, 14), border_radius=4)    # Side body
     py.draw.polygon(surf, dark, [(14, h - 22), (w - 12, h - 22), (w - 20, h - 35), (22, h - 35)]) # Roof
     py.draw.polygon(surf, window, [(18, h - 23), (w - 16, h - 23), (w - 22, h - 33), (24, h - 33)]) # Side windows
@@ -100,7 +100,7 @@ def draw_object_l(tire, body, dark, window, light):
     return surf
 def draw_object_bl(tire, body, dark, window, light):
     w, h = 64, 48
-    surf = py.Surface((64, 64), py.SRCALPHA)
+    surf = py.Surface((64, 48), py.SRCALPHA)
     py.draw.ellipse(surf, tire, (10, h - 14, 12, 14))
     py.draw.ellipse(surf, tire, (w - 22, h - 16, 10, 12))
     py.draw.polygon(surf, body, [(8, h - 10), (w - 10, h - 14), (w - 8, h - 24), (12, h - 22)])
@@ -109,7 +109,7 @@ def draw_object_bl(tire, body, dark, window, light):
     return surf
 def draw_object_b(tire, body, dark, window, light):
     w, h = 64, 48
-    surf = py.Surface((64, 64), py.SRCALPHA)
+    surf = py.Surface((64, 48), py.SRCALPHA)
     py.draw.rect(surf, tire, (6, h - 14, 10, 14), border_radius=2)
     py.draw.rect(surf, tire, (w - 16, h - 14, 10, 14), border_radius=2)
     py.draw.rect(surf, body, (8, h - 24, w - 16, 16), border_radius=4)
@@ -120,7 +120,7 @@ def draw_object_b(tire, body, dark, window, light):
     return surf
 def draw_player_f(tire, body, dark, window, light):
     w, h = 64, 48
-    surf = py.Surface((64, 64), py.SRCALPHA)
+    surf = py.Surface((64, 48), py.SRCALPHA)
     py.draw.rect(surf, tire, (6, h - 14, 10, 14), border_radius=2)      # Left tire
     py.draw.rect(surf, tire, (w - 16, h - 14, 10, 14), border_radius=2) # Right tire
     py.draw.rect(surf, body, (8, h - 24, w - 16, 16), border_radius=4)  # Bumper/Hood
@@ -131,7 +131,7 @@ def draw_player_f(tire, body, dark, window, light):
     return surf
 def draw_player_b(tire, body, dark, window, light):
     w, h = 64, 48
-    surf = py.Surface((64, 64), py.SRCALPHA)
+    surf = py.Surface((64, 48), py.SRCALPHA)
     py.draw.rect(surf, tire, (6, h - 14, 10, 14), border_radius=2)
     py.draw.rect(surf, tire, (w - 16, h - 14, 10, 14), border_radius=2)
     py.draw.rect(surf, body, (8, h - 24, w - 16, 16), border_radius=4)
@@ -335,7 +335,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, objects, wall_distances):
         screen_x = (0.5 + angle_diff / fov) * width
         perp_dist = dist * math.cos(angle_diff)
         proj_height = proj_coeff / (perp_dist + 0.0001)
-        z_offset = proj_height * p_z
+        z_offset = proj_height * (p_z - o['z'])
         sprite_h = int(proj_height * 0.5)
         sprite_w = int(sprite_h * (o['sprites'][0].get_width() / o['sprites'][0].get_height()))
         
@@ -355,7 +355,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, objects, wall_distances):
         scaled_sprite = py.transform.scale(chosen_sprite, (sprite_w, sprite_h))
         floor_y = height//2 + proj_height / 2
         draw_x = int(screen_x - sprite_w / 2)
-        draw_y = int(floor_y - sprite_h - (proj_height * (p_z - o['z'])) + z_offset)
+        draw_y = int(floor_y - sprite_h + z_offset)
 
         for stripe in range(sprite_w):
             px = draw_x + stripe
@@ -422,35 +422,33 @@ while run:
         camera_z = p_z
         camera_angle = angle
     elif camera == 'behind':
-        camera_x = p_x - 50 * dx
-        camera_y = p_y - 50 * dy
-        camera_z = p_z
+        camera_z = p_z + 0.2
         camera_angle = angle
-        i = 0
-        while 1:
-            camera_cell = grid[int(camera_y//tile)][int(camera_x//tile)]
-            if camera_cell in (1, 2, 5):
-                i += 1
-                camera_x = p_x - (50 - i) * dx
-                camera_y = p_y - (50 - i) * dy
-            else:
+        for i in range(46):
+            row = int(camera_y // tile)
+            col = int(camera_x // tile)
+            camera_cell = grid[row][col]
+            if not (0 <= row < len(grid) and 0 <= col < len(grid[0])):
+                continue
+            camera_x = p_x - (50 - i) * dx
+            camera_y = p_y - (50 - i) * dy
+            cell_h = floor_types[camera_cell][2] if camera_cell in floor_types else 0.0
+            if camera_cell not in (1, 2) and cell_h <= camera_z:
                 break
     elif camera == 'front':
-        camera_x = p_x + 50 * dx
-        camera_y = p_y + 50 * dy
         camera_z = p_z
         camera_angle = angle + 180 * math.pi/180
         i = 0
-        while 1:
-            if camera_y//tile > len(grid) or camera_y//tile < 0 or camera_x//tile > len(grid[0]) or camera_x//tile < 0:
-                i += 20
-            else:
-                camera_cell = grid[int(camera_y//tile)][int(camera_x//tile)]
-            if camera_cell in (1, 2):
-                i += 1
-                camera_x = p_x + (50 - i) * dx
-                camera_y = p_y + (50 - i) * dy
-            else:
+        for i in range(46):
+            row = int(camera_y // tile)
+            col = int(camera_x // tile)
+            camera_cell = grid[row][col]
+            if not (0 <= row < len(grid) and 0 <= col < len(grid[0])):
+                continue
+            camera_x = p_x + (50 - i) * dx
+            camera_y = p_y + (50 - i) * dy
+            cell_h = floor_types[camera_cell][2] if camera_cell in floor_types else 0.0
+            if camera_cell not in (1, 2) and cell_h <= camera_z:
                 break
     if keys[py.K_1]:
         camera = 'exact'
@@ -487,7 +485,7 @@ while run:
                 o['on_ground'] = True
             if o['on_ground']:
                 o['on_ground'] = False
-                o['vel_z'] = 11
+                o['vel_z'] = 0.15
             o['z'] += o['vel_z']
         elif o['job'] == 'Follow':
             o['vel_x'] = (p_x - o['x'])/100
@@ -506,7 +504,7 @@ while run:
         elif o['job'] == 'Player':
             o['x'] = p_x
             o['y'] = p_y
-            o['z'] = -p_z
+            o['z'] = p_z
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
