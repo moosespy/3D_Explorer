@@ -67,6 +67,7 @@ floor3 = [255, 255, 255]
 box = [42, 168, 201]
 box_top = [255, 128, 0]
 light = [255, 255, 180]
+projectile_c = [128, 0, 128]
 
 def draw_object_f(tire, body, dark, window, light):
     w, h = 64, 48
@@ -140,6 +141,11 @@ def draw_player_b(tire, body, dark, window, light):
     py.draw.rect(surf, light, (10, h - 20, 10, 5))                     # Left taillight
     py.draw.rect(surf, light, (w - 20, h - 20, 10, 5))  
     return surf
+def draw_projectile(projectile_c):
+    w, h = 10, 10
+    surf = py.Surface((10, 10), py.SRCALPHA)
+    py.draw.polygon(surf, projectile_c, ((0, 5), (5, 0), (10, 5), (5, 10)))
+    return surf
 object_f = draw_object_f(tire, body, dark, glass, light)
 object_fl = draw_object_fl(tire, body, dark, glass, light)
 object_l = draw_object_l(tire, body, dark, glass, light)
@@ -150,6 +156,7 @@ object_r = py.transform.flip(object_l, True, False)
 object_fr = py.transform.flip(object_fl, True, False)
 player_f = draw_player_f(tire, p_body, p_dark, glass, light)
 player_b = draw_player_b(tire, p_body, p_dark, glass, light)
+proj = draw_projectile(projectile_c)
 grid_checkpoints = [
     [4.5, 3.5],
     [11, 1.5],
@@ -213,6 +220,20 @@ objects = [
         'speed': 2,
         'on_ground': True,
         'sprites': [player_b, player_f],
+    },
+    {
+        'x': p_x,
+        'vel_x': 0.0,
+        'y': p_y,
+        'vel_y': 0.0,
+        'z': p_z,
+        'vel_z': 0.0,
+        'angle': angle,
+        'job': 'Projectile',
+        'checkpoints': 0,
+        'speed': 2,
+        'on_ground': True,
+        'sprites': [proj],
     },
 ]
 floor_types = {
@@ -464,11 +485,11 @@ while run:
             o['angle'] = math.atan2(o['vel_y'], o['vel_x'])
             next_cell_x = grid[int(o['y']//tile)][int((o['x']+o['vel_x']*o['speed'])//tile)]
             next_cell_y = grid[int((o['y']+o['vel_y']*o['speed'])//tile)][int(o['x']//tile)]
-            if next_cell_x not in (1, 2):
+            if next_cell_x in (0, 3, 4):
                 o['x'] += o['vel_x'] * o['speed']
             else:
                 o['angle'] += 90 * math.pi/180.0
-            if next_cell_y not in (1, 2):
+            if next_cell_y in (0, 3, 4):
                 o['y'] +=o['vel_y']* o['speed']
             else:
                 o['angle'] += 90 * math.pi/180.0
@@ -493,11 +514,11 @@ while run:
             o['angle'] = math.atan2(o['vel_y'], o['vel_x'])
             next_cell_x = grid[int(o['y']//tile)][int((o['x']+o['vel_x']*o['speed'])//tile)]
             next_cell_y = grid[int((o['y']+o['vel_y']*o['speed'])//tile)][int(o['x']//tile)]
-            if next_cell_x not in (1, 2):
+            if next_cell_x in (0, 3, 4):
                 o['x'] += o['vel_x'] * o['speed']
             else:
                 o['angle'] += 90 * math.pi/180.0
-            if next_cell_y not in (1, 2):
+            if next_cell_y in (0, 3, 4):
                 o['y'] +=o['vel_y']* o['speed']
             else:
                 o['angle'] += 90 * math.pi/180.0
@@ -505,6 +526,23 @@ while run:
             o['x'] = p_x
             o['y'] = p_y
             o['z'] = p_z
+        elif o['job'] == 'Projectile':
+            if keys[py.K_p]:
+                o['z'] = p_z
+                o['x'] = p_x
+                o['y'] = p_y
+                o['vel_x'] = (p_x - o['x'])/100
+                o['vel_y'] = (p_y - o['y'])/100
+                next_cell_x = grid[int(o['y']//tile)][int((o['x']+o['vel_x']*o['speed'])//tile)]
+                next_cell_y = grid[int((o['y']+o['vel_y']*o['speed'])//tile)][int(o['x']//tile)]
+                if next_cell_x not in (1, 2):
+                    o['x'] += o['vel_x'] * o['speed']
+                else:
+                    o['angle'] += 90 * math.pi/180.0
+                if next_cell_y not in (1, 2):
+                    o['y'] +=o['vel_y']* o['speed']
+                else:
+                    o['angle'] += 90 * math.pi/180.0
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
