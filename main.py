@@ -27,6 +27,7 @@ camera_angle = angle
 vel_x, vel_y, vel_z = 0.0, 0.0, 0.0
 on_ground = True
 gravity = 0.01
+proj_active = False
 
 grid = [
     [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
@@ -527,22 +528,34 @@ while run:
             o['y'] = p_y
             o['z'] = p_z
         elif o['job'] == 'Projectile':
-            if keys[py.K_p]:
+            if keys[py.K_p] and not proj_active:
+                proj_active = True
+                proj_bounces = 0
                 o['z'] = p_z
                 o['x'] = p_x
                 o['y'] = p_y
-                o['vel_x'] = (p_x - o['x'])/100
-                o['vel_y'] = (p_y - o['y'])/100
-                next_cell_x = grid[int(o['y']//tile)][int((o['x']+o['vel_x']*o['speed'])//tile)]
-                next_cell_y = grid[int((o['y']+o['vel_y']*o['speed'])//tile)][int(o['x']//tile)]
-                if next_cell_x not in (1, 2):
-                    o['x'] += o['vel_x'] * o['speed']
+                o['vel_x'] = dx
+                o['vel_y'] = dy
+            elif proj_active:
+                step_x = o['vel_x'] * o['speed']
+                step_y = o['vel_y'] * o['speed']
+                gx = int((o['x'] + step_x) // tile)
+                gy = int(o['y'] // tile)
+                if 0 <= gy < len(grid) and 0 <= gx < len(grid[0]) and grid[gy][gx] not in (1, 2):
+                    o['x'] += step_x
                 else:
-                    o['angle'] += 90 * math.pi/180.0
-                if next_cell_y not in (1, 2):
-                    o['y'] +=o['vel_y']* o['speed']
+                    o['vel_x'] *= -1
+                    proj_bounces += 1
+
+                gx = int((o['x']) // tile)
+                gy = int((o['y'] + step_y) // tile)
+                if 0 <= gy < len(grid) and 0 <= gx < len(grid[0]) and grid[gy][gx] not in (1, 2):
+                    o['x'] += step_x
                 else:
-                    o['angle'] += 90 * math.pi/180.0
+                    o['vel_y'] *= -1
+                    proj_bounces += 1
+                if proj_bounces > 3:
+                    proj_active = False
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
